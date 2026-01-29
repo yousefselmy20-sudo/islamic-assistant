@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🕌 مساعد الخدمات الإسلامية الحديث</title>
+<style>
+:root {
+  --bg-dark: #0f172a;
+  --bg-light: #f0f4f8;
+  --card-dark: #111827;
+  --card-light: #ffffff;
+  --accent: #22d3ee;
+  --text-dark: #e5e7eb;
+  --text-light: #111827;
+  --muted-dark: #9ca3af;
+  --muted-light: #6b7280;
+}
+
+/* أساسي */
+* { box-sizing: border-box; margin:0; padding:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu; }
+body { background: var(--bg-dark); color: var(--text-dark); transition: all 0.3s ease; min-height: 100vh; }
+body.light { background: var(--bg-light); color: var(--text-light); }
+
+header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 20px; background: rgba(2,6,23,0.6); backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255,255,255,0.1); transition: all 0.3s;
+}
+header.light { background: rgba(255,255,255,0.8); border-bottom: 1px solid rgba(0,0,0,0.1); }
+header h1 { font-size: 18px; }
+
+.theme-toggle, .settings-toggle { cursor: pointer; padding: 8px 12px; border-radius: 50px; background: var(--accent); color: #020617; font-weight: 700; border: none; transition: transform 0.2s; }
+.theme-toggle:hover, .settings-toggle:hover { transform: scale(1.1); }
+
+.wrap { max-width: 1000px; margin: 20px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr; gap: 20px; }
+@media(min-width:900px) { .wrap { grid-template-columns: repeat(2, 1fr); } }
+
+.card { background: var(--card-dark); border-radius: 16px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); transition: all 0.3s; }
+body.light .card { background: var(--card-light); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+.card h2 { margin-bottom: 12px; font-size: 20px; }
+
+.radio-section audio { width: 100%; margin-bottom: 10px; }
+
+.btn { cursor: pointer; border: none; border-radius: 12px; padding: 10px 14px; background: linear-gradient(135deg,#22d3ee,#60a5fa); color: #020617; font-weight: 700; transition: transform 0.2s; margin-top: 6px; }
+.btn:hover { transform: scale(1.05); }
+
+.times { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+.t { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 12px; text-align: center; transition: all 0.3s; }
+body.light .t { background: rgba(0,0,0,0.05); }
+.t small { display:block; margin-bottom:6px; color: var(--muted-dark); }
+body.light .t small { color: var(--muted-light); }
+.t b { font-size: 18px; }
+
+.now { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); border-radius: 12px; padding: 10px; margin-top: 10px; transition: all 0.3s; }
+body.light .now { background: rgba(0,0,0,0.05); }
+
+.pill { display: inline-block; padding: 5px 10px; border-radius: 50px; background: rgba(34,211,238,0.15); color: #67e8f9; font-weight: 600; }
+
+footer { text-align: center; margin-top: 30px; opacity: 0.8; font-size: 14px; }
+footer a { color: var(--accent); text-decoration:none; }
+
+/* شريط الإعدادات */
+#settingsPanel {
+  position: fixed; top: 60px; right: -320px; width: 300px; height: calc(100% - 60px);
+  background: var(--card-dark); box-shadow: -5px 0 20px rgba(0,0,0,0.5); border-radius: 16px 0 0 16px;
+  padding: 20px; transition: right 0.3s; z-index: 999; overflow-y: auto;
+}
+body.light #settingsPanel { background: var(--card-light); }
+#settingsPanel.open { right: 0; }
+#settingsPanel h3 { margin-bottom: 12px; }
+.setting-item { margin-bottom: 16px; }
+.setting-item label { display:block; margin-bottom: 6px; font-weight:600; }
+.setting-item input[type=range], .setting-item input[type=number] { width: 100%; }
+
+/* رسالة الترحيب */
+#welcomeMsg {
+  position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.6); display:none;
+  justify-content:center; align-items:center; z-index:1000;
+}
+#welcomeBox {
+  background: var(--card-dark); color: var(--text-dark); padding: 30px 20px; border-radius:16px; text-align:center;
+}
+body.light #welcomeBox { background: var(--card-light); color: var(--text-light);}
+#welcomeBox button { margin-top:20px; padding:10px 20px; border:none; border-radius:12px; background: var(--accent); color:#020617; font-weight:700; cursor:pointer;}
+#welcomeBox button:hover { transform: scale(1.05); transition:0.2s;}
+</style>
+</head>
+<body>
+
+<header id="header">
+  <h1>🕌 مساعد الخدمات الإسلامية الحديث</h1>
+  <div>
+    <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+    <button class="settings-toggle" onclick="toggleSettings()">⚙️</button>
+  </div>
+</header>
+
+<!-- رسالة الترحيب -->
+<div id="welcomeMsg">
+  <div id="welcomeBox">
+    <h2>صل على سيدنا ونبينا محمد ﷺ</h2>
+    <button id="closeWelcomeBtn">قرأتها</button>
+  </div>
+</div>
+
+<main class="wrap">
+
+<!-- إذاعة القرآن -->
+<section class="card radio-section">
+  <h2>📻 إذاعة القرآن الكريم مباشر من مصر</h2>
+  <audio id="player" src="https://stream.radiojar.com/0tpy1h0kxtzuv" controls autoplay></audio>
+  <label>مستوى الصوت: <span id="volumeValue">50</span>%</label>
+  <input type="range" id="volumeSlider" min="0" max="100" value="50">
+  <button class="btn" onclick="toggleRadio()">تشغيل / إيقاف</button>
+  <span class="pill">بث مباشر</span>
+</section>
+
+<!-- مواقيت الصلاة -->
+<section class="card">
+  <h2>🕌 مواقيت الصلاة في مصر — اليوم</h2>
+  <div class="times" id="prayerTimes"></div>
+  <div class="now">
+    <span>📅 التاريخ الميلادي:</span>
+    <b id="gregorian">--</b> | <span id="hijri">--</span>
+  </div>
+  <div class="now">
+    <span>⏰ الوقت الآن:</span>
+    <b id="clock">--:--:--</b>
+  </div>
+  <div class="now">
+    <span>🕌 الصلاة القادمة:</span>
+    <b id="nextPrayer">--</b> | <span id="countdown">--:--</span>
+  </div>
+</section>
+
+<!-- العد التنازلي لرمضان -->
+<section class="card">
+  <h2>🌙 العد التنازلي لرمضان</h2>
+  <div class="pill" id="ramadan">-- يوم و -- ساعة تقريباً</div>
+</section>
+
+</main>
+
+<!-- شريط الإعدادات -->
+<div id="settingsPanel">
+  <h3>⚙️ إعدادات الموقع</h3>
+
+  <div class="setting-item">
+    <label>الثيم</label>
+    <button class="btn" onclick="toggleTheme()">تغيير الثيم</button>
+  </div>
+
+  <div class="setting-item">
+    <label>الراديو</label>
+    <input type="range" id="volumeSlider2" min="0" max="100" value="50">
+    <span id="volumeValue2">50</span>%
+    <button class="btn" onclick="toggleRadio()">تشغيل/إيقاف الراديو</button>
+  </div>
+
+  <div class="setting-item">
+    <label>إشعارات الصلاة</label>
+    <input type="checkbox" id="notifToggle" checked> تفعيل الإشعارات
+  </div>
+
+  <div class="setting-item">
+    <label>حقوق الموقع</label>
+    <p>جميع الحقوق محفوظة © 2026</p>
+    <p>المطور: Yousef Selmy</p>
+    <p>إصدار الموقع: 1.0.0</p>
+  </div>
+
+  <div class="setting-item">
+    <label>VIB</label>
+    <input type="password" id="vibPass" placeholder="كلمة المرور">
+    <button class="btn" id="openVIB">فتح VIB</button>
+    <div id="vibContent" style="display:none; text-align:center; margin-top:10px;">
+      <img src="https://i.ibb.co/fzr0s14R/yourphoto.jpg" alt="VIB Image" style="max-width:100%; border-radius:16px;">
+    </div>
+  </div>
+
+</div>
+
+<footer>
+تم التطوير بواسطة <b>Yousef Selmy</b>
+</footer>
+
+<script>
+// ===== الثيم
+const savedTheme = localStorage.getItem('theme');
+if(savedTheme){
+  document.body.classList.add(savedTheme);
+  document.getElementById('header').classList.toggle('light', savedTheme==='light');
+  document.querySelector('.theme-toggle').textContent = savedTheme==='light'?'☀️':'🌙';
+}
+function toggleTheme(){
+  const isLight = document.body.classList.toggle('light');
+  document.getElementById('header').classList.toggle('light', isLight);
+  document.querySelector('.theme-toggle').textContent = isLight?'☀️':'🌙';
+  localStorage.setItem('theme', isLight?'light':'dark');
+}
+
+// ===== شريط الإعدادات
+function toggleSettings(){
+  document.getElementById('settingsPanel').classList.toggle('open');
+}
+
+// ===== الترحيب
+document.addEventListener('DOMContentLoaded', function(){
+  const welcomeMsg = document.getElementById('welcomeMsg');
+  const closeBtn = document.getElementById('closeWelcomeBtn');
+  welcomeMsg.style.display = 'flex';
+  closeBtn.addEventListener('click', function(){
+    welcomeMsg.style.display = 'none';
+  });
+});
+
+// ===== الراديو
+const player = document.getElementById('player');
+const volumeSliderMain = document.getElementById('volumeSlider');
+const volumeValueMain = document.getElementById('volumeValue');
+
+volumeSliderMain.addEventListener('input', ()=>{
+  player.volume = volumeSliderMain.value / 100;
+  volumeValueMain.textContent = volumeSliderMain.value;
+});
+player.volume = volumeSliderMain.value / 100;
+
+function toggleRadio(){
+  if(player.paused){ player.play(); } else { player.pause(); }
+}
+
+// ===== VIB
+document.getElementById('openVIB').addEventListener('click', function(){
+  const pass = document.getElementById('vibPass').value;
+  if(pass === "As355355"){
+    document.getElementById('vibContent').style.display = 'block';
+  } else {
+    alert("كلمة المرور خاطئة");
+  }
+});
+
+// ===== الساعة
+function updateClock(){
+  const now = new Date();
+  const h = now.getHours().toString().padStart(2,'0');
+  const m = now.getMinutes().toString().padStart(2,'0');
+  const s = now.getSeconds().toString().padStart(2,'0');
+  document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+}
+setInterval(updateClock,1000);
+updateClock();
+
+// ===== مواقيت الصلاة
+const prayerTimesList=[{name:'الفجر',time:'05:18'},{name:'الشروق',time:'06:48'},{name:'الظهر',time:'12:08'},{name:'العصر',time:'15:07'},{name:'المغرب',time:'17:29'},{name:'العشاء',time:'18:49'}];
+function format12Hour(timeStr){let[h,m]=timeStr.split(':').map(Number);const period=h>=12?'م':'ص';if(h>12)h-=12;if(h===0)h=12;return`${h}:${m.toString().padStart(2,'0')} ${period}`;}
+function updatePrayers(){
+  const now=new Date(); let next=null;
+  const container = document.getElementById('prayerTimes');
+  container.innerHTML='';
+  for(const p of prayerTimesList){
+    const [h,m] = p.time.split(':').map(Number);
+    const prayerDate = new Date();
+    prayerDate.setHours(h,m,0,0);
+    if(prayerDate>now && !next) next={name:p.name,time:prayerDate};
+    const div = document.createElement('div'); div.classList.add('t');
+    div.innerHTML=`<small>${p.name}</small><b>${format12Hour(p.time)}</b>`;
+    container.appendChild(div);
+  }
+  if(!next){ next={name:'الفجر',time:new Date()}; next.time.setDate(next.time.getDate()+1); next.time.setHours(5,18,0,0);}
+  document.getElementById('nextPrayer').textContent=next.name;
+  const diff = next.time - now;
+  const hours = Math.floor(diff/3600000);
+  const mins = Math.floor((diff%3600000)/60000);
+  document.getElementById('countdown').textContent=`${hours} ساعات و ${mins} دقيقة`;
+}
+setInterval(updatePrayers,60000);
+updatePrayers();
+
+// ===== التاريخ الميلادي والهجري
+function updateDates(){
+  const months=['يـنـايـر','فـيـبـرايـر','مـارس','أبـريـل','مـايـو','يـونـيو','يـولـيـو','أغـسـطـس','سـبـتـمـبـر','أكـتـوبـر','نـوفـمـبـر','ديسـمـبـر'];
+  const days=['الأحـد','الإثـنـيـن','الثـلاثـاء','الأربـعـاء','الخـمـيـس','الجـمـعـة','السـبـت'];
+  const now=new Date();
+  const gDate=`${days[now.getDay()]} ${now.getDate()} ${months[now.getMonth()]}`;
+  document.getElementById('gregorian').textContent=gDate;
+  const hijriDate=new Intl.DateTimeFormat('ar-SA-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(now);
+  document.getElementById('hijri').textContent=hijriDate;
+}
+setInterval(updateDates,60000);
+updateDates();
+
+// ===== العد التنازلي لرمضان
+function updateRamadanCountdown(){
+  const ramadanStart = new Date("2026-02-18T00:00:00");
+  const now = new Date();
+  const diff = ramadanStart - now;
+  if(diff>0){
+    const days = Math.floor(diff/86400000);
+    const hours = Math.floor((diff%86400000)/3600000);
+    document.getElementById('ramadan').textContent=`${days} يوم و ${hours} ساعة تقريباً`;
+  } else {
+    document.getElementById('ramadan').textContent='رمضان مبارك!';
+  }
+}
+setInterval(updateRamadanCountdown,60000);
+updateRamadanCountdown();
+</script>
+</body>
+</html>
